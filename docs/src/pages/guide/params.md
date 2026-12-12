@@ -45,7 +45,7 @@ The raw string, without `?`, is available too:
 ```ts
 import { useSearch } from 'wouter-vue'
 
-const search = useSearch() // 'page=2&sort=name'
+const search = useSearch() // search.value: 'page=2&sort=name'
 ```
 
 ## Current path

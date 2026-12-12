@@ -1,6 +1,6 @@
 # Getting started
 
-wouter-vue is a router for Vue 3. You describe routes in a table, put a `<View>` where the page goes, and use `<Link>` for navigation. The main entry is about 2.6 KB gzip and has no dependencies besides Vue.
+wouter-vue is a router for Vue 3. You describe routes in a table, put a `<View>` where the page goes, and use `<Link>` for navigation. The main entry is about 2.8 KB gzip and has no dependencies besides Vue.
 
 ## Install
 

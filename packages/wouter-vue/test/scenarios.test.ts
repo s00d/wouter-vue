@@ -158,7 +158,7 @@ describe('hash routing', () => {
     const router = createRouter({ routes: appRoutes, location: hash() })
     const w = mount(App, { global: { plugins: [router] }, attachTo: document.body })
     expect(w.find('main').text()).toBe('Users')
-    expect(w.find('#u7').attributes('href')).toBe('#/users/7?tab=posts')
+    expect(w.find('#u7').attributes('href')).toBe('?tab=posts#/users/7')
     await w.find('#u7').trigger('click')
     expect(location.pathname).toBe('/index.html')
     expect(location.hash).toBe('#/users/7')

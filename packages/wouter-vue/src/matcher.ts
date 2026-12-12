@@ -59,11 +59,14 @@ function insert(node: Node, segs: string[], i: number, chain: RouteRecord[]): vo
     return
   }
   const seg = segs[i]
+  const m = PARAM.exec(seg)
+  // a wildcard only at the end; `:` only before a valid param name
+  if (seg[0] === '*' ? segs[i + 1] : seg[0] === ':' && !m)
+    throw Error(`[wouter-vue] bad pattern: ${segs.join('/')}`)
   if (seg[0] === '*') {
     node.w ||= { k: seg.slice(1) || '*', c: chain }
     return
   }
-  const m = PARAM.exec(seg)
   if (!m) {
     const key = seg.toLowerCase()
     node.s ||= new Map()
@@ -156,6 +159,10 @@ const cache = new Map<string, Matcher>()
 /** Matches one pattern; compiled matchers are cached by pattern. */
 export function matchPattern(pattern: string, path: string): Params | null {
   let m = cache.get(pattern)
-  if (!m) cache.set(pattern, (m = createMatcher([{ path: pattern }])))
+  if (!m) {
+    // ponytail: dropped wholesale when large; dynamic patterns are rare
+    if (cache.size > 500) cache.clear()
+    cache.set(pattern, (m = createMatcher([{ path: pattern }])))
+  }
   return m.match(path)?.params ?? null
 }

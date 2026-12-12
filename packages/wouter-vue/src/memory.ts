@@ -3,12 +3,12 @@ import { decode, type Location, split } from './location.js'
 
 export interface MemoryLocation extends Location {
   /** Visited URLs, newest last. */
-  readonly history: string[]
+  readonly history: readonly string[]
   /** Back to the initial URL with a fresh history. */
   reset(): void
 }
 
-/** In-memory location for SSR, tests and embedded widgets. `path` may contain `?query`. */
+/** In-memory location for SSR, tests and embedded widgets. `url` may contain `?query`. */
 export function memory(url = '/'): MemoryLocation {
   const path = shallowRef('/')
   const search = shallowRef('')

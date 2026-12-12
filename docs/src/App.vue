@@ -9,13 +9,19 @@ const menu = ref(false)
 
 // one place reacts to navigation: title, scroll, mobile menu.
 // Back/Forward keep the position the browser restores.
+// The flag lives until the path watcher has run: Vue queued it before this
+// microtask, when the router synced the path in its own popstate listener.
 let back = false
-onMounted(() => addEventListener('popstate', () => (back = true)))
+onMounted(() =>
+  addEventListener('popstate', () => {
+    back = true
+    queueMicrotask(() => (back = false))
+  })
+)
 watch(path, (p) => {
   document.title = titleOf(p)
   menu.value = false
   if (!back && !location.hash) scrollTo({ top: 0 })
-  back = false
 })
 
 // theme: system → light → dark; applied before paint by index.html

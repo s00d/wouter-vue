@@ -71,11 +71,11 @@ const path = shallowRef('/')
 const search = shallowRef('')
 
 const custom: Location = {
-  path, // decoded path
+  path, // decoded, except '%' and reserved escapes, as the built-in locations
   search, // query string without '?'
   navigate: (to) => {
-    const [p, q = ''] = to.split('?')
-    path.value = p
+    const [p, q = ''] = to.split('#')[0].split('?')
+    path.value = decodeURI(p.replace(/%25/gi, '%2525'))
     search.value = q
   },
   // href: (to) => ...      // optional: how links write their href

@@ -6,7 +6,11 @@ import { pages } from './nav'
 defineProps<{ toc: { id: string; text: string }[] }>()
 
 const router = useRouter()
-const index = computed(() => pages.findIndex((p) => p.path === router.path.value))
+// the router also matches /Guide/Routes/ : compare the same way
+const index = computed(() => {
+  const here = router.path.value.replace(/(.)\/$/, '$1').toLowerCase()
+  return pages.findIndex((p) => p.path === here)
+})
 const prev = computed(() => pages[index.value - 1])
 const next = computed(() => pages[index.value + 1])
 
@@ -16,9 +20,13 @@ const onClick = (e: MouseEvent) => {
   const el = e.target as HTMLElement
   const copy = el.closest('.copy')
   if (copy) {
-    navigator.clipboard.writeText(copy.nextElementSibling?.textContent ?? '')
-    copy.textContent = 'Copied'
-    setTimeout(() => (copy.textContent = 'Copy'), 1500)
+    navigator.clipboard.writeText(copy.nextElementSibling?.textContent ?? '').then(
+      () => {
+        copy.textContent = 'Copied'
+        setTimeout(() => (copy.textContent = 'Copy'), 1500)
+      },
+      () => (copy.textContent = 'Copy failed')
+    )
     return
   }
   const a = el.closest('a')

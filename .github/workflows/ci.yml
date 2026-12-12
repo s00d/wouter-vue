@@ -30,10 +30,12 @@ jobs:
       - run: pnpm --filter docs build
 
   test:
-    name: Tests on Node ${{ matrix.node }}
-    runs-on: ubuntu-latest
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
@@ -48,11 +50,12 @@ jobs:
       - run: pnpm test
 
   compat:
-    name: Compat (${{ matrix.set }} Vue / Vite / Vitest)
-    runs-on: ubuntu-latest
+    name: Compat (${{ matrix.set }} Vue / Vite / Vitest, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         set: [min, latest]
     steps:
       - uses: actions/checkout@v7
@@ -69,8 +72,13 @@ jobs:
         working-directory: packages/wouter-vue
 
   e2e:
-    name: Playground e2e (Playwright)
-    runs-on: ubuntu-latest
+    name: e2e (${{ matrix.browser }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,5 +90,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter playground exec playwright install --with-deps chromium
-      - run: pnpm --filter playground e2e
+      - run: pnpm --filter playground exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm --filter playground e2e --project=${{ matrix.browser }}

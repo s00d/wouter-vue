@@ -1,7 +1,9 @@
 // @vitest-environment node
 
 import { cpSync, mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { once } from 'node:events'
 import { tmpdir } from 'node:os'
+import { relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { build, createServer, type Rollup } from 'vite'
@@ -73,6 +75,20 @@ describe('scan edge cases', () => {
     expect(() => scan(tree(files), ['.vue'])).toThrow(/two pages for one route/)
   })
 
+  it('a relative or trailing-slash dir gives the same page names', () => {
+    const root = tree(['a/b.vue'])
+    const rel = relative(process.cwd(), root)
+    expect(scan(`${rel}/`, ['.vue'])).toEqual([{ file: 'a/b.vue', path: '/a/b' }])
+  })
+
+  it('no pages: an empty table', () => {
+    expect(generate([], '/p')).toBe('export default []')
+  })
+
+  it('? and # in a page path throw', () => {
+    expect(() => generate([{ file: 'a#.vue', path: '/a#' }], '/p')).toThrow(/\?/)
+  })
+
   it('unsupported bracket names throw instead of becoming literal paths', () => {
     expect(() => fileToPath('x/[user-id].vue')).toThrow(/unsupported page name/)
     expect(() => fileToPath('x/[[...slug]].vue')).toThrow(/unsupported page name/)
@@ -119,7 +135,7 @@ describe('generate', () => {
   })
 
   it('rejects paths that would break the encoding', () => {
-    expect(() => generate([{ file: 'a b.vue', path: '/a b' }], '/p')).toThrow(/spaces or commas/)
+    expect(() => generate([{ file: 'a b.vue', path: '/a b' }], '/p')).toThrow(/spaces, commas/)
   })
 })
 
@@ -192,6 +208,11 @@ describe('dev server', () => {
       server: { middlewareMode: true, ws: false },
     })
     try {
+      // The watcher scans the root after createServer returns; on Linux a file
+      // written before its 'ready' event is never reported. Wait for it.
+      const watcher = server.watcher as typeof server.watcher & { _readyEmitted?: boolean }
+      // oxlint-disable-next-line no-underscore-dangle -- chokidar has no public flag
+      if (!watcher._readyEmitted) await once(watcher, 'ready')
       // resolves on the next full reload the plugin sends to the browser
       const reloaded = () =>
         new Promise<void>((done) => {

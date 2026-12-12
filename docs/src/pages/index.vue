@@ -5,7 +5,7 @@ import Example from '../home-example.md'
 const features = [
   {
     icon: '🪶',
-    title: '2.6 KB gzip',
+    title: '2.8 KB gzip',
     text: 'Router, links, nested views, params, query and SSR. No dependencies besides Vue.',
   },
   {
@@ -42,7 +42,7 @@ const features = [
       <h1>Routing for Vue 3,<br /><span class="grad">without the weight.</span></h1>
       <p>
         A tiny router with a familiar API: route tables, nested layouts, lazy pages, file-based
-        routes and SSR — in 2.5&nbsp;KB.
+        routes and SSR — in 2.8&nbsp;KB.
       </p>
       <div class="actions">
         <Link href="/guide/getting-started" class="btn primary">Get started</Link>

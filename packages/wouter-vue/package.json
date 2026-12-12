@@ -57,8 +57,8 @@
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "lint:pkg": "publint --strict && attw --pack . --profile esm-only",
-    "compat": "node scripts/compat.mjs min && node scripts/compat.mjs latest",
-    "app-dist": "node scripts/app-dist.mjs",
+    "compat": "pnpm build && node scripts/compat.mjs min && node scripts/compat.mjs latest",
+    "app-dist": "pnpm build && node scripts/app-dist.mjs",
     "prepack": "cp ../../README.md ../../LICENSE .",
     "test:built": "WOUTER_DIST=1 vitest --run"
   },

@@ -7,7 +7,7 @@ A rewrite focused on size, speed and a smaller API. See the [migration guide](ht
 ### Breaking
 
 - A route table replaces `<Switch>`: `createRouter({ routes, base, location })` + `app.use(router)` and `<View>`. `<Router>` is removed.
-- Matching is by specificity (static > param > wildcard), not by order.
+- Matching is by specificity (static > param > wildcard); params at the same position are tried in definition order.
 - Nested routes use `children` and a `<View>` in the layout; `<Route nest>` is removed.
 - `<AnimatedSwitch>` is removed: wrap `<View v-slot="{ Component }">` in `<Transition>`.
 - Locations: `hash()` from `wouter-vue/hash`, `memory()` from `wouter-vue/memory`; `ssrPath` becomes `location: memory(url)`.
@@ -24,5 +24,5 @@ A rewrite focused on size, speed and a smaller API. See the [migration guide](ht
 
 ### Performance
 
-- About 2.6 KB gzip for the main entry (v1: 6.5 KB, vue-router 5: 10.8 KB).
+- About 2.8 KB gzip for the main entry (v1: 6.5 KB, vue-router 5: 10.8 KB).
 - Route lookup is a tree walk; navigation re-renders only the links whose state changes.

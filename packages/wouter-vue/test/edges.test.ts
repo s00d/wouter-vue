@@ -147,3 +147,42 @@ describe('memory()', () => {
     expect([loc.path.value, loc.search.value]).toEqual(['/b', 'x=1'])
   })
 })
+
+// Found by code review (cubic)
+describe('review fixes', () => {
+  it('javascript: and data: targets never become a live href', () => {
+    const { w } = app('/', [], () => [
+      h(Link, { href: 'javascript:alert(1)', id: 'js' }),
+      h(Link, { href: 'DATA:text/html,x', id: 'data' }),
+    ])
+    expect(w.find('#js').attributes('href')).toBeUndefined()
+    expect(w.find('#data').attributes('href')).toBeUndefined()
+  })
+
+  it('hash href puts the query before the hash, as navigate does', () => {
+    const loc = hash()
+    expect(loc.href?.('/users?tab=posts')).toBe('?tab=posts#/users')
+    expect(loc.href?.('/a')).toBe('#/a')
+    loc.navigate('/b?x=1#t')
+    expect([loc.path.value, loc.search.value]).toEqual(['/b', 'x=1'])
+  })
+
+  it('an encoded link target is active on its decoded path', () => {
+    const { w } = app('/caf%C3%A9', [], () => h(Link, { href: '/caf%C3%A9', activeClass: 'on' }))
+    expect(w.find('a').classes()).toContain('on')
+  })
+
+  it('a target without a leading slash stays under the base', () => {
+    const r = createRouter({ location: memory('/app'), base: '/app' })
+    expect(r.href('users')).toBe('/app/users')
+  })
+
+  it('bad patterns throw at creation instead of matching wrongly', () => {
+    expect(() => createRouter({ location: memory(), routes: [{ path: '/u/:user-id' }] })).toThrow(
+      /bad pattern/
+    )
+    expect(() => createRouter({ location: memory(), routes: [{ path: '/a/*/b' }] })).toThrow(
+      /bad pattern/
+    )
+  })
+})

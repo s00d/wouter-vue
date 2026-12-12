@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 import type { EnvironmentModuleNode, Plugin } from 'vite'
 
 export interface PagesOptions {
@@ -66,12 +66,7 @@ export interface Page {
 export function scan(dir: string, extensions: string[]): Page[] {
   const found = readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile())
-    .map((d) =>
-      resolve(d.parentPath, d.name)
-        .slice(dir.length + 1)
-        .split(sep)
-        .join('/')
-    )
+    .map((d) => relative(dir, resolve(d.parentPath, d.name)).split(sep).join('/'))
     .filter((f) => !f.split('/').some((s) => s[0] === '.'))
     .toSorted()
     .flatMap((file) => {
@@ -98,8 +93,8 @@ export function generate(list: Page[], dir: string, chunk?: PagesOptions['chunk'
   const loaders: string[] = []
   const groups = new Map<string, { index: number; files: string[] }>()
   const rows = list.map(({ file, path }, row) => {
-    if (/[ ,]/.test(path))
-      throw new Error(`[wouter-vue] page path must not contain spaces or commas: ${file}`)
+    if (/[ ,]/.test(path) || /[?#]/.test(file))
+      throw new Error(`[wouter-vue] page path must not contain spaces, commas, ? or #: ${file}`)
     const name = chunk?.(file)
     if (name === undefined) {
       loaders.push(`()=>import(${spec(dir, file)})`)
@@ -115,6 +110,7 @@ export function generate(list: Page[], dir: string, chunk?: PagesOptions['chunk'
     g.files.push(file)
     return `${path} ${g.index} p${(g.files.length - 1).toString(36)}`
   })
+  if (!rows.length) return 'export default []'
   return `const L=[${loaders.join(',')}];export default ${JSON.stringify(rows.join(','))}.split(",").map((s,k)=>{const[path,i=k,e]=s.split(" ");return{path,component:()=>L[i]().then(m=>m[e||"default"])}})`
 }
 

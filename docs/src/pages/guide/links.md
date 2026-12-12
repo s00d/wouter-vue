@@ -130,12 +130,17 @@ The browser keeps the scroll position on in-app navigation. To start each page a
 
 ```ts
 import { watch } from 'vue'
+import { useLocation } from 'wouter-vue'
 
-// Back/Forward: let the browser restore the old position
+const [path] = useLocation()
+// Back/Forward: let the browser restore the old position. The flag lives
+// until the watcher below has run (it is queued before this microtask).
 let back = false
-addEventListener('popstate', () => (back = true))
-watch(router.path, () => {
+addEventListener('popstate', () => {
+  back = true
+  queueMicrotask(() => (back = false))
+})
+watch(path, () => {
   if (!back && !location.hash) scrollTo({ top: 0 })
-  back = false
 })
 ```

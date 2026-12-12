@@ -6,6 +6,9 @@ on:
     paths:
       - docs/**
       - packages/wouter-vue/src/**
+      - packages/wouter-vue/package.json
+      - packages/wouter-vue/vite.config.ts
+      - packages/wouter-vue/tsconfig.build.json
       - pnpm-lock.yaml
       - .github/workflows/docs.yml
   workflow_dispatch:

@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/npm/l/wouter-vue)](https://github.com/s00d/wouter-vue/blob/main/LICENSE)
 [![Donate](https://img.shields.io/badge/Donate-Donationalerts-ff4081)](https://www.donationalerts.com/r/s00d88)
 
-A tiny, fast router for Vue 3: route tables, nested layouts, lazy pages, file-based routes and SSR in **2.6 KB gzip**, with no dependencies besides Vue.
+A tiny, fast router for Vue 3: route tables, nested layouts, lazy pages, file-based routes and SSR in **2.8 KB gzip**, with no dependencies besides Vue.
 
 **[Documentation →](https://s00d.github.io/wouter-vue/)**
 
@@ -47,12 +47,12 @@ import { Link, View } from 'wouter-vue'
 
 | Typical app, gzip        | Navigate (1000 routes, 100 links) | Server render |
 | ------------------------ | --------------------------------- | ------------- |
-| wouter-vue 2: **2.3 KB** | **2.0 µs**                        | **0.49 ms**   |
+| wouter-vue 2: **2.4 KB** | **2.0 µs**                        | **0.49 ms**   |
 | vue-router 5: 10.0 KB    | 67 µs                             | 8.1 ms        |
 
 Same app for both, results checked before timing. Method and all scenarios: [Performance](https://s00d.github.io/wouter-vue/performance).
 
-- Routes are matched by a tree walk: the cost does not grow with the number of routes.
+- Routes are matched by a tree walk: static routes cost the depth of the URL, not the number of routes.
 - One match per navigation; layouts are not remounted on param changes.
 - With 1000 links on screen, a navigation re-renders two of them.
 - File-based routes with a Vite plugin that keeps a 1000-page route table small.

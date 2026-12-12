@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 
-const dist = fileURLToPath(new URL('../dist/', import.meta.url))
+const dist = fileURLToPath(new URL('../dist/', import.meta.url)).replaceAll('\\', '/')
 const cases = [
-  ['all of index', `export * from '${dist}index.js'`, 2750],
+  ['all of index', `export * from '${dist}index.js'`, 2900],
   [
     'createRouter + View + Link',
     `export { createRouter, View, Link } from '${dist}index.js'`,
-    2350,
+    2450,
   ],
-  ['Route + Link (no table)', `export { Route, Link } from '${dist}index.js'`, 2400],
+  ['Route + Link (no table)', `export { Route, Link } from '${dist}index.js'`, 2550],
   ['memory', `export { memory } from '${dist}memory.js'`, 350],
   ['hash', `export { hash } from '${dist}hash.js'`, 500],
 ]

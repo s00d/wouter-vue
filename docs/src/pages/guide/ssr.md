@@ -52,11 +52,18 @@ The browser router starts on the same URL, so it renders the same markup, and Vu
 
 ## Static site generation
 
-Rendering at build time is the same code, run once per page. This site works like that: a short script renders each page and writes `page/index.html`. Every URL then works on any static host, even without JavaScript.
+Rendering at build time is the same code, run once per page. This site works like that: [a short script](https://github.com/s00d/wouter-vue/blob/main/docs/prerender.mjs) renders each page and writes `page.html` files, plus `404.html`. Every URL then works on any static host, even without JavaScript.
 
 ```js
+import { mkdirSync, writeFileSync } from 'node:fs'
+
 for (const path of paths) {
   const { html } = await render(path)
-  writeFileSync(`dist${path}/index.html`, template.replace('<!--app-->', html))
+  mkdirSync(`dist${path}`, { recursive: true })
+  // a function: `$&` and friends in the page are not replacement patterns
+  writeFileSync(
+    `dist${path}/index.html`,
+    template.replace('<!--app-->', () => html)
+  )
 }
 ```

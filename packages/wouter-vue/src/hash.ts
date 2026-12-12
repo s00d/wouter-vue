@@ -9,10 +9,16 @@ let hashLocation: Location | undefined
  */
 export const hash = (): Location => (hashLocation ||= createHash())
 
+/** Same layout as navigate(): the query before the hash, `?q=1#/a`. */
+const href = (to: string) => {
+  const [p, q] = split(to.replace(/^#?\/?/, '').split('#')[0])
+  return `${q ? `?${q}` : ''}#/${p}`
+}
+
 function createHash(): Location {
   const path = shallowRef('/')
   const search = shallowRef('')
-  if (typeof history === 'undefined') return { path, search, navigate() {}, href: (to) => `#${to}` }
+  if (typeof history === 'undefined') return { path, search, navigate() {}, href }
 
   const sync = () => {
     path.value = `/${decode(location.hash.replace(/^#?\/?/, ''))}`
@@ -26,7 +32,7 @@ function createHash(): Location {
     path,
     search,
     navigate(to, { replace, state = null } = {}) {
-      const [p, q] = split(to.replace(/^#?\/?/, ''))
+      const [p, q] = split(to.replace(/^#?\/?/, '').split('#')[0])
       history[replace ? 'replaceState' : 'pushState'](
         state,
         '',
@@ -34,6 +40,6 @@ function createHash(): Location {
       )
       sync()
     },
-    href: (to) => `#${to}`,
+    href,
   }
 }

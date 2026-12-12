@@ -39,6 +39,9 @@ interface RouteRecord {
   [key: string]: unknown // your own data: title, icon, roles…
 }
 
+// A function `component` is always a loader (`() => import(...)`), as in
+// vue-router. Wrap a functional component in an object: { render: () => ... }
+
 interface Match {
   params: Record<string, string>
   chain: RouteRecord[] // from the outermost layout to the page
@@ -66,10 +69,10 @@ Slot: `{ active }`. Emits `click`. Call `preventDefault()` in it to cancel the n
 
 ### `<Route>`
 
-| Prop        | Type        |                                     |
-| ----------- | ----------- | ----------------------------------- |
-| `path`      | `string`    | pattern                             |
-| `component` | `Component` | rendered on match (or use the slot) |
+| Prop        | Type                                    |                                                                              |
+| ----------- | --------------------------------------- | ---------------------------------------------------------------------------- |
+| `path`      | `string`                                | pattern                                                                      |
+| `component` | `Component \| (() => Promise<unknown>)` | rendered on match (or use the slot); a function is a loader, as in the table |
 
 Slot: `{ params }`.
 
@@ -83,14 +86,14 @@ Slot: `{ params }`.
 
 ## Composables
 
-| Function            | Returns                                                    |
-| ------------------- | ---------------------------------------------------------- |
-| `useRouter()`       | the installed `Router`                                     |
-| `useLocation()`     | `[path, navigate]`                                         |
-| `useParams()`       | `Ref<Params>` of the closest `<Route>` or the current page |
-| `useMatch(pattern)` | `Ref<Params \| null>` for one pattern                      |
-| `useSearch()`       | `Ref<string>`, query without `?`                           |
-| `useSearchParams()` | `[Ref<URLSearchParams>, setQuery]`                         |
+| Function            | Returns                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| `useRouter()`       | the installed `Router`; without `app.use`, a route-less browser router |
+| `useLocation()`     | `[path, navigate]`                                                     |
+| `useParams()`       | `Ref<Params>` of the closest `<Route>` or the current page             |
+| `useMatch(pattern)` | `Ref<Params \| null>` for one pattern                                  |
+| `useSearch()`       | `Ref<string>`, query without `?`                                       |
+| `useSearchParams()` | `[Ref<URLSearchParams>, setQuery]`                                     |
 
 ## Locations
 
@@ -102,7 +105,7 @@ import { memory } from 'wouter-vue/memory' // in memory: SSR, tests
 
 ```ts
 interface Location {
-  path: Ref<string> // decoded path
+  path: Ref<string> // decoded, except '%' and reserved escapes such as '%2F' and '%3F'
   search: Ref<string> // query without '?'
   navigate(to: string, options?: { replace?: boolean; state?: unknown }): void
   href?(to: string): string
@@ -128,9 +131,9 @@ matchPattern('/users/:id', '/users/7') // { id: '7' } | null
 import pages from 'wouter-vue/vite'
 
 pages({
-  dir?: string                                   // 'src/pages'
-  extensions?: string[]                          // ['.vue']
-  chunk?: (file: string) => string | undefined   // group pages into chunks
+  dir: 'src/pages', // default
+  extensions: ['.vue'], // default
+  chunk: (file) => undefined, // group pages into chunks; default: one per page
 })
 ```
 

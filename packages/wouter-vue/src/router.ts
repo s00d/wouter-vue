@@ -10,7 +10,7 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import { browser, type Location, type NavigateOptions } from './location.js'
+import { browser, decode, type Location, type NavigateOptions } from './location.js'
 import {
   createMatcher,
   type Match,
@@ -66,7 +66,7 @@ const strip = (base: string, path: string): string => {
 }
 
 /** Key of a link target: no query or hash, no trailing slash, lower case (matching ignores case). */
-const keyOf = (to: string) => trim(to.split(/[?#]/)[0]).toLowerCase()
+const keyOf = (to: string) => decode(trim(to.split(/[?#]/)[0])).toLowerCase()
 
 // `/a/b` → `/a/b`, `*/`, `*/a`, `*/a/b`; outside the base the path only
 const keysOf = (p: string) => {
@@ -85,7 +85,7 @@ export function createRouter<R extends RouteRecord>({
 }: RouterOptions<R> = {}): Router<R> {
   base = base.replace(/\/+$/, '')
   const matcher = createMatcher(routes)
-  const abs = (to: string) => (to[0] === '~' ? to.slice(1) : base + to)
+  const abs = (to: string) => (to[0] === '~' ? to.slice(1) : base + (to[0] === '/' ? to : `/${to}`))
   const path = computed(() => strip(base, location.path.value))
   const resolve = (p: string) => (p[0] === '~' ? null : matcher.match(p))
   // A sync watcher keeps the keys of the current path — the path itself and,

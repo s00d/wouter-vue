@@ -85,6 +85,8 @@ export const Route = /* @__PURE__ */ defineComponent({
 const isModified = (e: MouseEvent) => e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey
 /** `https:`, `mailto:`, `//host`: not an app path. */
 const isExternal = (to: string) => /^([a-z][\w+.-]*:|\/\/)/i.test(to)
+/** Never rendered as a live href. */
+const isUnsafe = (to: string) => /^\s*(javascript|data|vbscript):/i.test(to)
 
 /**
  * `<a>` that navigates without reload. Leaves to the browser: modified clicks,
@@ -125,7 +127,11 @@ export const Link = /* @__PURE__ */ defineComponent({
       const to = target()
       const ext = isExternal(to)
       const a = !ext && router.isActive(to, props.prefix).value
-      const own: Record<string, unknown> = { ...attrs, href: ext ? to : router.href(to), onClick }
+      const own: Record<string, unknown> = {
+        ...attrs,
+        href: isUnsafe(to) ? undefined : ext ? to : router.href(to),
+        onClick,
+      }
       if (a) {
         own['aria-current'] = !props.prefix || router.isActive(to).value ? 'page' : 'true'
         own.class = normalizeClass([attrs.class, props.activeClass])

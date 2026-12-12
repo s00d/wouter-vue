@@ -536,6 +536,21 @@ main {
   color: var(--muted);
 }
 
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .btn:hover,
+  .card:hover {
+    transform: none;
+  }
+}
+
 /* ---------- small screens ---------- */
 
 /* touch: no hover, so the copy button is always there */

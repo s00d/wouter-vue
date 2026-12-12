@@ -118,14 +118,22 @@ The component is loaded once and cached. `<View>` works with `<Suspense>` if you
 To type your fields, describe the record and pass it to `createRouter` and `useRouter`:
 
 ```ts
-import { createRouter, type RouteRecord, useRouter } from 'wouter-vue'
+// router.ts
+import { createRouter, type RouteRecord } from 'wouter-vue'
 
-interface Page extends RouteRecord {
+export interface Page extends RouteRecord {
   title: string
 }
 
-const router = createRouter<Page>({ routes })
+export const router = createRouter<Page>({ routes })
+```
+
+```ts
 // in a component
+import { computed } from 'vue'
+import { useRouter } from 'wouter-vue'
+import type { Page } from './router'
+
 const router = useRouter<Page>()
 const title = computed(() => router.match.value?.chain.at(-1)?.title) // string | undefined
 ```
