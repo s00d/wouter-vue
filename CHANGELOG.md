@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- Vite plugin: the dev server failed with `Failed to resolve import ".../src/pages"` for file-based routes. The pages folder is now watched only by `vite build --watch`; the dev server already tracks pages itself.
+
 ## 2.0.0
 
 A rewrite focused on size, speed and a smaller API. See the [migration guide](https://s00d.github.io/wouter-vue/migration).

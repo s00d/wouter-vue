@@ -242,6 +242,9 @@ describe('dev server', () => {
           (r) => r.path
         )
       expect(await paths()).not.toContain('/contact')
+      // the client transform runs import analysis on the table: every import resolves
+      const client = await server.environments.client.transformRequest('virtual:wouter-pages')
+      expect(client?.code).toContain('import(')
 
       // the root as Vite resolved it: the plugin compares against config.root
       const file = `${server.config.root}/pages/contact.vue`

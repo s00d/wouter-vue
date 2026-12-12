@@ -143,8 +143,10 @@ export default function pages({
       filter: { id: RESOLVED },
       handler(id) {
         if (id === `\0${ID}`) {
-          // `vite build --watch`: rebuild when a page is added or removed
-          this.addWatchFile(abs())
+          // `vite build --watch`: rebuild when a page is added or removed.
+          // Not in dev: there it would become an import of the directory, and
+          // hotUpdate below handles added and removed pages.
+          if (this.environment.mode === 'build') this.addWatchFile(abs())
           const list = scan(abs(), extensions)
           groups = new Map()
           for (const p of list) {
