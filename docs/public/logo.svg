@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="wouter-vue">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset=".5" stop-color="#06b6d4"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <!-- a route shaped as "w": start, stops, destination -->
+  <path d="M9 14 21 48 32 25 43 48 55 14" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9" cy="14" r="6.5" fill="#fff" stroke="#10b981" stroke-width="4"/>
+  <circle cx="55" cy="14" r="8" fill="#6366f1"/>
+  <circle cx="55" cy="14" r="3" fill="#fff"/>
+</svg>

@@ -3,11 +3,13 @@ import { Link } from 'wouter-vue'
 import Demo from '../demo/Demo.vue'
 import Example from '../home-example.md'
 
+const logo = `${import.meta.env.BASE_URL}logo.svg`
+
 const features = [
   {
     icon: '🪶',
     title: '2.8 KB gzip',
-    text: 'Router, links, nested views, params, query and SSR. No dependencies besides Vue.',
+    text: 'Router, links, nested views, params, query and SSR. Typed, ESM, tree-shakable: pay only for what you import.',
   },
   {
     icon: '⚡',
@@ -30,9 +32,10 @@ const features = [
     text: 'An in-memory location per request, redirects reported back to the server, hydration without mismatches.',
   },
   {
-    icon: '🔤',
-    title: 'Typed',
-    text: 'Written in TypeScript, ESM only, tree-shakable: pay only for what you import.',
+    icon: '🔍',
+    title: 'Vue DevTools',
+    text: 'A routes inspector with search by URL, a timeline of navigations and routing tags in the component tree. Zero bytes in production.',
+    href: '/guide/devtools',
   },
 ]
 </script>
@@ -40,6 +43,7 @@ const features = [
 <template>
   <div class="home-page">
     <section class="hero">
+      <img class="hero-logo" :src="logo" alt="" width="88" height="88" />
       <h1>Routing for Vue 3,<br /><span class="grad">without the weight.</span></h1>
       <p>
         A tiny router with a familiar API: route tables, nested layouts, lazy pages, file-based
@@ -54,11 +58,17 @@ const features = [
     </section>
 
     <section class="features">
-      <div v-for="f in features" :key="f.title" class="card">
+      <component
+        :is="f.href ? Link : 'div'"
+        v-for="f in features"
+        :key="f.title"
+        class="card"
+        :href="f.href"
+      >
         <span class="card-icon">{{ f.icon }}</span>
         <h3>{{ f.title }}</h3>
         <p>{{ f.text }}</p>
-      </div>
+      </component>
     </section>
 
     <section class="try">

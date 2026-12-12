@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/s00d/wouter-vue/main/docs/public/logo.svg" width="96" height="96" alt="wouter-vue"></p>
+
 # wouter-vue
 
 [![npm](https://img.shields.io/npm/v/wouter-vue)](https://www.npmjs.com/package/wouter-vue)
@@ -57,6 +59,7 @@ Same app for both, results checked before timing. Method and all scenarios: [Per
 - With 1000 links on screen, a navigation re-renders two of them.
 - File-based routes with a Vite plugin that keeps a 1000-page route table small.
 - Browser, hash and memory locations; SSR with redirects.
+- [Vue DevTools](https://s00d.github.io/wouter-vue/guide/devtools): routes inspector with search by URL, navigation timeline, routing tags in the component tree. Development only.
 
 Requires Vue 3.5+, and Vite 7+ for the plugin. ESM only.
 

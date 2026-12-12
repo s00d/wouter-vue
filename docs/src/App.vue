@@ -4,6 +4,7 @@ import { Link, useLocation, useRouter, View } from 'wouter-vue'
 import { nav, titleOf } from './nav'
 import Search from './Search.vue'
 
+const logo = `${import.meta.env.BASE_URL}logo.svg`
 const [path] = useLocation()
 const router = useRouter()
 const menu = ref(false)
@@ -111,7 +112,7 @@ const toggle = () => {
     >
       {{ menu ? '✕' : '☰' }}
     </button>
-    <Link href="/" class="logo"><span>🧭</span> wouter-vue</Link>
+    <Link href="/" class="logo"><img :src="logo" alt="" width="26" height="26" /> wouter-vue</Link>
     <nav class="top">
       <Link href="/guide/quick-start" :class="{ on: router.isActive('/guide', true).value }"
         >Guide</Link

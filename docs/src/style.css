@@ -265,6 +265,15 @@ main {
   margin: 0 0 16px;
 }
 
+.doc img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
 .doc li + li {
   margin-top: 4px;
 }
@@ -1175,4 +1184,19 @@ kbd {
     overflow-x: auto;
     white-space: nowrap;
   }
+}
+
+.hero-logo {
+  display: block;
+  margin: 0 auto 20px;
+  filter: drop-shadow(0 8px 24px rgb(6 182 212 / 0.35));
+}
+
+a.card {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: #06b6d4;
 }

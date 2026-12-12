@@ -11,6 +11,7 @@ export const nav = [
       { path: '/guide/file-routes', title: 'File-based routes' },
       { path: '/guide/locations', title: 'Locations and base' },
       { path: '/guide/ssr', title: 'Server rendering' },
+      { path: '/guide/devtools', title: 'Vue DevTools' },
     ],
   },
   {
