@@ -8,6 +8,7 @@ const sets = {
   min: {
     vue: '3.5.0',
     '@vue/server-renderer': '3.5.0',
+    '@vue/devtools-api': '8.2.1',
     vite: '7.0.0',
     '@vitejs/plugin-vue': '6.0.0',
     vitest: '3.2.0',
@@ -17,6 +18,7 @@ const sets = {
   latest: {
     vue: 'latest',
     '@vue/server-renderer': 'latest',
+    '@vue/devtools-api': 'latest',
     vite: 'latest',
     '@vitejs/plugin-vue': 'latest',
     vitest: 'latest',
@@ -48,7 +50,13 @@ export default {
     { find: /^wouter-vue$/, replacement: at('index.js') },
     { find: /^wouter-vue\\/(hash|memory|vite)$/, replacement: at('$1.js') },
   ] },
-  test: { environment: 'happy-dom', include: ['test/**/*.test.ts'] },
+  test: {
+    environment: 'happy-dom',
+    include: ['test/**/*.test.ts'],
+    // this project sits in node_modules/.cache: without this, vitest imports
+    // dist natively, and vi.mock (test/devtools) would not reach its imports
+    server: { deps: { inline: [new RegExp('/dist/')] } },
+  },
 }
 `
 )

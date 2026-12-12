@@ -62,6 +62,9 @@
     "prepack": "cp ../../README.md ../../LICENSE .",
     "test:built": "vitest --run --mode dist"
   },
+  "dependencies": {
+    "@vue/devtools-api": "catalog:"
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",

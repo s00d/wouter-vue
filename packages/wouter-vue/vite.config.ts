@@ -15,7 +15,7 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: ['vue', /^node:/],
+      external: ['vue', '@vue/devtools-api', /^node:/],
       output: { chunkFileNames: '[name].js' },
     },
   },

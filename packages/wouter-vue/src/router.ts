@@ -52,7 +52,9 @@ export interface Router<R extends RouteRecord = RouteRecord> {
   install(app: App): void
 }
 
-const ROUTER: InjectionKey<Router> = Symbol()
+const ROUTER: InjectionKey<Router> = Symbol('wouter-vue router')
+
+declare const __VUE_PROD_DEVTOOLS__: boolean
 
 const trim = (p: string) => (p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p)
 
@@ -143,6 +145,15 @@ export function createRouter<R extends RouteRecord>({
       app.provide(ROUTER, router as unknown as Router)
       stop ||= follow()
       apps++
+      // Vue DevTools: a separate chunk, dropped from production builds as Vue's own hooks are
+      if (
+        (process.env.NODE_ENV !== 'production' ||
+          (typeof __VUE_PROD_DEVTOOLS__ !== 'undefined' && __VUE_PROD_DEVTOOLS__)) &&
+        typeof window !== 'undefined'
+      )
+        import('./devtools.js').then((m) =>
+          m.devtools(app, router as unknown as Router, routes, flags)
+        )
       app.onUnmount(() => {
         if (--apps) return
         stop?.()
@@ -165,7 +176,7 @@ export const useLocation = (): [ComputedRef<string>, Router['navigate']] => {
   return [r.path, r.navigate]
 }
 
-export const PARAMS: InjectionKey<ComputedRef<Params>> = Symbol()
+export const PARAMS: InjectionKey<ComputedRef<Params>> = Symbol('wouter-vue params')
 
 /** Params of the closest matched `<Route>`, else of the router match. */
 export const useParams = (): ComputedRef<Params> => {

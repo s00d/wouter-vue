@@ -41,7 +41,13 @@
     ],
     "unicorn/prefer-node-protocol": "error",
     "vue/no-export-in-script-setup": "error",
-    "vue/require-typed-ref": "error"
+    "vue/require-typed-ref": "error",
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["__VUE_PROD_DEVTOOLS__", "__name", "__asyncLoader"]
+      }
+    ]
   },
   "overrides": [
     {

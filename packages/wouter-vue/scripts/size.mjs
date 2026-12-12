@@ -26,6 +26,8 @@ const measure = async ([name, contents, budget]) => {
     format: 'esm',
     write: false,
     external: ['vue'],
+    // what an app's production build sets (Vite, Vue CLI…): drops the devtools chunk
+    define: { 'process.env.NODE_ENV': '"production"', __VUE_PROD_DEVTOOLS__: 'false' },
     logLevel: 'error',
   })
   const code = r.outputFiles[0].contents

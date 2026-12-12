@@ -118,7 +118,7 @@ function walk(
   }
 }
 
-const join = (a: string, b: string): string => (b[0] === '/' ? b : `${a}/${b}`)
+export const join = (a: string, b: string): string => (b[0] === '/' ? b : `${a}/${b}`)
 
 /**
  * Compiles a route table into a segment trie. Matching cost depends on the

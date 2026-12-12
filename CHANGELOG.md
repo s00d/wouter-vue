@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Vue DevTools integration, loaded in development only (a separate chunk; production builds are unchanged in size):
+  - **Routes** inspector: the route table with full paths and `exact` / `active` / `lazy` / `catch-all` tags, search by text or by URL (`/users/7` tags the records it matches), record details, and a **Current location** node with the location, the match and the active `isActive()` flags; `path` and `search` are editable and navigate.
+  - **Navigations** timeline: every navigation with its kind (`push`, `replace`, `redirect`, `history` for Back/Forward), `from` / `to`, params and matched records; catch-all and unmatched URLs as warnings; load time or error of lazy pages.
+  - Component tree: tags on `<View>` (the route it renders), `<Link>` (target, active state) and `<Route>` (pattern, match), and a **Routing** section in the state of every component.
+- `@vue/devtools-api` dependency, as in vue-router.
+- Injection keys have descriptions (`Symbol(wouter-vue depth)`…), readable in DevTools.
+
 ## 2.0.1
 
 ### Fixed

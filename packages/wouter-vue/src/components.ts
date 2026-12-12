@@ -19,11 +19,11 @@ import {
 import type { Params, RouteRecord } from './matcher.js'
 import { PARAMS, useMatch, useRouter } from './router.js'
 
-const DEPTH: InjectionKey<number> = Symbol()
+export const DEPTH: InjectionKey<number> = Symbol('wouter-vue depth')
 const lazy = new WeakMap<object, Component>()
 
 /** A function component value is a loader (`() => import(...)`), like in vue-router. */
-const resolve = (c: RouteRecord['component']): Component | undefined => {
+export const resolve = (c: RouteRecord['component']): Component | undefined => {
   if (typeof c !== 'function') return c
   let r = lazy.get(c)
   if (!r) lazy.set(c, (r = defineAsyncComponent(c as () => Promise<Component>)))
