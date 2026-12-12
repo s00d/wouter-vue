@@ -1,0 +1,44 @@
+# Publishes wouter-vue to npm when a GitHub release is published.
+# Auth: npm trusted publishing (OIDC), no token; provenance is attached by npm.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Tag matches package version
+        working-directory: packages/wouter-vue
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          [ "$version" = "$tag" ] || { echo "tag $GITHUB_REF_NAME != package version $version"; exit 1; }
+      - run: pnpm check
+      # pnpm pack resolves catalog: and workspace: ranges; npm publishes the tarball
+      - working-directory: packages/wouter-vue
+        run: |
+          pnpm pack --out package.tgz
+          # trusted publishing needs npm 11.5.1+
+          npm install -g npm@^11.5.1
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish package.tgz --access public --tag "$tag"
