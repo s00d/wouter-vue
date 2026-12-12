@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Checks (format, lint, types, knip, tests on dist and Node 22, package, size, docs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm --filter docs build
+
+  # One runner per OS: tests on Node 24, the min/latest compat matrix and
+  # e2e in Chromium, Firefox and WebKit. A failed step does not skip the rest.
+  os:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Tests
+        run: pnpm --filter wouter-vue test:built
+      - name: Compat (min Vue / Vite / Vitest)
+        if: ${{ !cancelled() }}
+        run: node scripts/compat.mjs min
+        working-directory: packages/wouter-vue
+      - name: Compat (latest Vue / Vite / Vitest)
+        if: ${{ !cancelled() }}
+        run: node scripts/compat.mjs latest
+        working-directory: packages/wouter-vue
+      - name: Playwright browsers
+        if: ${{ !cancelled() }}
+        run: pnpm --filter playground exec playwright install --with-deps chromium firefox webkit
+      - name: e2e (Chromium, Firefox, WebKit)
+        if: ${{ !cancelled() }}
+        run: pnpm --filter playground e2e
+      - name: Upload e2e report and traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.os }}
+          path: |
+            playground/playwright-report/
+            playground/test-results/
+          retention-days: 14

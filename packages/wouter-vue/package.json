@@ -1,0 +1,91 @@
+{
+  "name": "wouter-vue",
+  "version": "2.0.0",
+  "description": "Tiny, fast router for Vue 3: one match per navigation, trie matcher, file-based pages plugin",
+  "keywords": [
+    "composition-api",
+    "file-based-routing",
+    "router",
+    "routing",
+    "tiny",
+    "vue",
+    "vue3"
+  ],
+  "homepage": "https://s00d.github.io/wouter-vue/",
+  "bugs": {
+    "url": "https://github.com/s00d/wouter-vue/issues"
+  },
+  "license": "MIT",
+  "author": "s00d",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/s00d/wouter-vue.git",
+    "directory": "packages/wouter-vue"
+  },
+  "files": [
+    "dist",
+    "pages.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./hash": {
+      "types": "./dist/hash.d.ts",
+      "default": "./dist/hash.js"
+    },
+    "./memory": {
+      "types": "./dist/memory.d.ts",
+      "default": "./dist/memory.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
+    "./pages": {
+      "types": "./pages.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest --run",
+    "test:dist": "pnpm build && pnpm test:built",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/size.mjs",
+    "lint:pkg": "publint --strict && attw --pack . --profile esm-only",
+    "compat": "pnpm build && node scripts/compat.mjs min && node scripts/compat.mjs latest",
+    "app-dist": "pnpm build && node scripts/app-dist.mjs",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "test:built": "vitest --run --mode dist"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/server-renderer": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "esbuild": "catalog:",
+    "happy-dom": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": ">=7.0.0",
+    "vue": ">=3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

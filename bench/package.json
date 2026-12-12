@@ -1,0 +1,21 @@
+{
+  "name": "bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "NODE_ENV=production vitest bench --run --reporter=json --outputFile=node_modules/.cache/bench.json && node scripts/bench-report.mjs",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/size.mjs"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "catalog:",
+    "esbuild": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "wouter-vue": "workspace:*",
+    "wouter-vue-v1": "npm:wouter-vue@1.1.2"
+  }
+}
