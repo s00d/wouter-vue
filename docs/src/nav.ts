@@ -3,6 +3,7 @@ export const nav = [
   {
     title: 'Guide',
     pages: [
+      { path: '/guide/quick-start', title: 'Quick start' },
       { path: '/guide/getting-started', title: 'Getting started' },
       { path: '/guide/routes', title: 'Routes' },
       { path: '/guide/links', title: 'Links and navigation' },

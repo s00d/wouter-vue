@@ -3,13 +3,7 @@
 import Shiki from '@shikijs/markdown-it'
 import MarkdownIt from 'markdown-it'
 import type { Plugin } from 'vite'
-
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/<[^>]+>|&\w+;/g, '')
-    .replace(/[^\w]+/g, '-')
-    .replace(/^-|-$/g, '')
+import { slugger } from './slug.ts'
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
 /** Heading text from markdown-it HTML: entities back to characters. */
@@ -36,15 +30,11 @@ export default async function markdown(): Promise<Plugin> {
       filter: { id: /\.md$/ },
       handler(src, id) {
         const toc: { id: string; text: string }[] = []
-        const used = new Map<string, number>()
+        const anchorOf = slugger()
         const html = md
           .render(src)
           .replace(/<(h[23])>(.*?)<\/\1>/g, (_, tag: string, text: string) => {
-            // repeated headings get -2, -3… so every anchor is unique
-            const plain = slug(text)
-            const n = (used.get(plain) ?? 0) + 1
-            used.set(plain, n)
-            const anchor = n > 1 ? `${plain}-${n}` : plain
+            const anchor = anchorOf(text)
             if (tag === 'h2') toc.push({ id: anchor, text: unescape(text.replace(/<[^>]+>/g, '')) })
             return `<${tag} id="${anchor}"><a class="anchor" href="#${anchor}" aria-label="Link to this section">#</a>${text}</${tag}>`
           })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from 'wouter-vue'
+import Demo from '../demo/Demo.vue'
 import Example from '../home-example.md'
 
 const features = [
@@ -45,7 +46,8 @@ const features = [
         routes and SSR — in 2.8&nbsp;KB.
       </p>
       <div class="actions">
-        <Link href="/guide/getting-started" class="btn primary">Get started</Link>
+        <Link href="/guide/quick-start" class="btn primary">Quick start</Link>
+        <Link href="/guide/getting-started" class="btn">Guide</Link>
         <a href="https://github.com/s00d/wouter-vue" class="btn">GitHub</a>
       </div>
       <code class="install">npm i wouter-vue</code>
@@ -57,6 +59,15 @@ const features = [
         <h3>{{ f.title }}</h3>
         <p>{{ f.text }}</p>
       </div>
+    </section>
+
+    <section class="try">
+      <h2>Try it</h2>
+      <p>
+        A small app with its own router, running in memory on this page. Every link, param, nested
+        layout and lazy page below goes through wouter-vue.
+      </p>
+      <Demo />
     </section>
 
     <section class="example">

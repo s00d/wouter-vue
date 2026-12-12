@@ -26,9 +26,25 @@ const missing = [
 ]
 if (missing.length) throw new Error(`prerender: pages and nav.ts differ: ${missing.join(', ')}`)
 
+// the search links to heading ids computed from the markdown source: each must
+// be an id on the rendered page
+const { headings } = await import('./slug.ts')
+const anchors = (path, html) => {
+  const file = new URL(`./src/pages${path}.md`, import.meta.url)
+  let md
+  try {
+    md = readFileSync(file, 'utf8')
+  } catch {
+    return // a .vue page
+  }
+  const lost = headings(md).filter((h) => !html.includes(`id="${h.id}"`))
+  if (lost.length) throw new Error(`prerender: ${path}: no anchor ${lost.map((h) => h.id)}`)
+}
+
 // functions: `$&` and friends in the page are not replacement patterns
 const page = async (path) => {
   const { html, title, url } = await render(path)
+  anchors(path, html)
   return template
     .replace(APP, () => `<div id="app" data-url="${url}">${html}`)
     .replace(/<title>.*<\/title>/, () => `<title>${title}</title>`)

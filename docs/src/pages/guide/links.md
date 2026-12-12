@@ -133,14 +133,10 @@ import { watch } from 'vue'
 import { useLocation } from 'wouter-vue'
 
 const [path] = useLocation()
-// Back/Forward: let the browser restore the old position. The flag lives
-// until the watcher below has run (it is queued before this microtask).
-let back = false
-addEventListener('popstate', () => {
-  back = true
-  queueMicrotask(() => (back = false))
-})
+// A new history entry has no state yet: start it at the top. An entry seen
+// before is Back/Forward: let the browser restore its position.
 watch(path, () => {
-  if (!back && !location.hash) scrollTo({ top: 0 })
+  if (!history.state?.seen && !location.hash) scrollTo({ top: 0 })
+  history.replaceState({ ...history.state, seen: true }, '')
 })
 ```

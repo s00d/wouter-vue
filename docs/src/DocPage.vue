@@ -12,6 +12,10 @@ const index = computed(() => {
   return pages.findIndex((p) => p.path === here)
 })
 const prev = computed(() => pages[index.value - 1])
+const edit = computed(() => {
+  const page = pages[index.value]
+  return page && `https://github.com/s00d/wouter-vue/edit/main/docs/src/pages${page.path}.md`
+})
 const next = computed(() => pages[index.value + 1])
 
 // Links inside markdown are plain <a>: route site links through the router,
@@ -69,6 +73,9 @@ onBeforeUnmount(() => observer?.disconnect())
   <div class="page">
     <article class="doc" @click="onClick">
       <slot />
+      <a v-if="edit" class="edit" :href="edit" target="_blank" rel="noopener"
+        >Edit this page on GitHub</a
+      >
       <footer v-if="prev || next" class="pager">
         <Link v-if="prev" :href="prev.path" class="prev"
           ><small>Previous</small>{{ prev.title }}</Link
