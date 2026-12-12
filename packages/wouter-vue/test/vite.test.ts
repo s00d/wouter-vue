@@ -1,7 +1,14 @@
 // @vitest-environment node
 
-import { cpSync, mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
-import { once } from 'node:events'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -197,22 +204,19 @@ describe('vite build', () => {
 
 describe('dev server', () => {
   it('adding or removing a page refreshes the table in every environment', async () => {
-    // outside node_modules: Vite's watcher ignores it
-    const root = mkdtempSync(`${tmpdir()}/wouter-pages-`)
+    // real path: Vite resolves symlinks in root (/var is /private/var on macOS)
+    const root = realpathSync(mkdtempSync(`${tmpdir()}/wouter-pages-`))
     cpSync(fixtures, root, { recursive: true })
     const server = await createServer({
       root,
       configFile: false,
       logLevel: 'silent',
       plugins: [vue(), pages({ dir: 'pages' })],
-      server: { middlewareMode: true, ws: false },
+      // No OS watcher: its timing differs by platform and Vite version.
+      // The test emits the watcher events Vite reacts to.
+      server: { middlewareMode: true, ws: false, watch: null },
     })
     try {
-      // The watcher scans the root after createServer returns; on Linux a file
-      // written before its 'ready' event is never reported. Wait for it.
-      const watcher = server.watcher as typeof server.watcher & { _readyEmitted?: boolean }
-      // oxlint-disable-next-line no-underscore-dangle -- chokidar has no public flag
-      if (!watcher._readyEmitted) await once(watcher, 'ready')
       // resolves on the next full reload the plugin sends to the browser
       const reloaded = () =>
         new Promise<void>((done) => {
@@ -235,11 +239,13 @@ describe('dev server', () => {
       const file = `${root}/pages/contact.vue`
       let next = reloaded()
       writeFileSync(file, '<template><p>contact</p></template>')
+      server.watcher.emit('add', file)
       await next
       expect(await paths()).toContain('/contact')
 
       next = reloaded()
       unlinkSync(file)
+      server.watcher.emit('unlink', file)
       await next
       expect(await paths()).not.toContain('/contact')
     } finally {
