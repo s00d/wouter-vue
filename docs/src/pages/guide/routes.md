@@ -120,6 +120,7 @@ To type your fields, describe the record and pass it to `createRouter` and `useR
 ```ts
 // router.ts
 import { createRouter, type RouteRecord } from 'wouter-vue'
+import { routes } from './routes' // your route table
 
 export interface Page extends RouteRecord {
   title: string

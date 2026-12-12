@@ -13,8 +13,8 @@ import { tmpdir } from 'node:os'
 import { relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { build, createServer, type Rollup } from 'vite'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { build, createLogger, createServer, type Rollup } from 'vite'
+import { describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { createMatcher, type RouteRecord } from 'wouter-vue'
 import pages, { fileToPath, generate, generateGroup, scan } from 'wouter-vue/vite'
 
@@ -207,10 +207,16 @@ describe('dev server', () => {
     // real path: Vite resolves symlinks in root (/var is /private/var on macOS)
     const root = realpathSync(mkdtempSync(`${tmpdir()}/wouter-pages-`))
     cpSync(fixtures, root, { recursive: true })
+    // Everything Vite logs and every HMR message, printed if the test fails
+    const log: string[] = []
+    onTestFailed(() => console.error(`dev server log:\n${log.join('\n')}`))
+    const logger = createLogger('info')
+    for (const level of ['info', 'warn', 'error'] as const)
+      logger[level] = (msg) => void log.push(`[${level}] ${msg}`)
     const server = await createServer({
       root,
       configFile: false,
-      logLevel: 'silent',
+      customLogger: logger,
       plugins: [vue(), pages({ dir: 'pages' })],
       // No OS watcher: its timing differs by platform and Vite version.
       // The test emits the watcher events Vite reacts to.
@@ -223,6 +229,7 @@ describe('dev server', () => {
           const hot = server.environments.client.hot
           const send = hot.send.bind(hot)
           hot.send = ((payload: { type: string }) => {
+            log.push(`[hmr] ${JSON.stringify(payload)}`)
             if (payload.type === 'full-reload') {
               hot.send = send
               done()
@@ -236,15 +243,19 @@ describe('dev server', () => {
         )
       expect(await paths()).not.toContain('/contact')
 
-      const file = `${root}/pages/contact.vue`
+      // the root as Vite resolved it: the plugin compares against config.root
+      const file = `${server.config.root}/pages/contact.vue`
+      log.push(`[test] root ${root}, config.root ${server.config.root}`)
       let next = reloaded()
       writeFileSync(file, '<template><p>contact</p></template>')
+      log.push(`[test] add ${file}`)
       server.watcher.emit('add', file)
       await next
       expect(await paths()).toContain('/contact')
 
       next = reloaded()
       unlinkSync(file)
+      log.push(`[test] unlink ${file}`)
       server.watcher.emit('unlink', file)
       await next
       expect(await paths()).not.toContain('/contact')

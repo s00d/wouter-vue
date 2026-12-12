@@ -74,7 +74,8 @@ const custom: Location = {
   path, // decoded, except '%' and reserved escapes, as the built-in locations
   search, // query string without '?'
   navigate: (to) => {
-    const [p, q = ''] = to.split('#')[0].split('?')
+    // path up to the first '?', query up to '#'
+    const [, p, q] = /^([^?#]*)\??([^#]*)/.exec(to)!
     path.value = decodeURI(p.replace(/%25/gi, '%2525'))
     search.value = q
   },
