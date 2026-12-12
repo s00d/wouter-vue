@@ -92,3 +92,7 @@ export default defineConfig({
   define: { __VUE_PROD_DEVTOOLS__: 'true' },
 })
 ```
+
+Then the integration (about 23 KB gzip, with `@vue/devtools-api`) is downloaded only by visitors who have the Vue DevTools extension; everyone else gets nothing extra.
+
+**These docs are built this way.** With the [extension](https://devtools.vuejs.org/getting-started/installation) installed, open the browser's developer tools on this site, tab **Vue**: you see the router of the docs, and on the home page a second one, **Routes 1**, for the live demo.

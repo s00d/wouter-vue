@@ -6,6 +6,9 @@ import markdown from './md.ts'
 export default defineConfig({
   // GitHub Pages serves the site from /wouter-vue/
   base: process.env.GITHUB_PAGES ? '/wouter-vue/' : '/',
+  // the published site keeps Vue DevTools support: with the browser extension
+  // you see the router of these docs (and of the demo) in its Vue tab
+  define: { __VUE_PROD_DEVTOOLS__: 'true' },
   plugins: [
     markdown(),
     vue({ include: [/\.vue$/, /\.md$/] }),

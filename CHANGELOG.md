@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- With `__VUE_PROD_DEVTOOLS__` in a production build, the DevTools integration is downloaded only when the Vue DevTools extension is present, not by every visitor.
+
 ## 2.1.0
 
 ### Added

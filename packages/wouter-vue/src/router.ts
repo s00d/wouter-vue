@@ -145,10 +145,14 @@ export function createRouter<R extends RouteRecord>({
       app.provide(ROUTER, router as unknown as Router)
       stop ||= follow()
       apps++
-      // Vue DevTools: a separate chunk, dropped from production builds as Vue's own hooks are
+      // Vue DevTools: a separate chunk, dropped from production builds as Vue's own hooks are.
+      // With __VUE_PROD_DEVTOOLS__ it loads only for visitors with the extension (its hook).
       if (
         (process.env.NODE_ENV !== 'production' ||
-          (typeof __VUE_PROD_DEVTOOLS__ !== 'undefined' && __VUE_PROD_DEVTOOLS__)) &&
+          (typeof __VUE_PROD_DEVTOOLS__ !== 'undefined' &&
+            __VUE_PROD_DEVTOOLS__ &&
+            typeof window !== 'undefined' &&
+            '__VUE_DEVTOOLS_GLOBAL_HOOK__' in window)) &&
         typeof window !== 'undefined'
       )
         import('./devtools.js').then((m) =>

@@ -1,7 +1,7 @@
 // Vue DevTools plugin: runs the real install path (router.install → lazy
 // chunk → setupDevToolsPlugin) against a fake DevTools API that records calls.
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { type Component, defineComponent, h, nextTick } from 'vue'
 import { createRouter, Link, Redirect, Route, type RouteRecord, View } from 'wouter-vue'
 import { memory } from 'wouter-vue/memory'
@@ -310,6 +310,24 @@ describe('devtools', () => {
     await nextTick()
     expect(tags(route)).toEqual(['/users/:id'])
     expect(routing(route).params).toBeNull()
+  })
+
+  it('production with __VUE_PROD_DEVTOOLS__: loads only when the extension is there', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubGlobal('__VUE_PROD_DEVTOOLS__', true)
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+      vi.unstubAllGlobals()
+    })
+    const before = plugins.length
+    // no extension hook: nothing loads
+    const quiet = mount(View, { global: { plugins: [createRouter({ location: memory('/') })] } })
+    // with the hook (as the browser extension sets it): the plugin registers.
+    // Imports settle in order, so a load started by the first app would land first.
+    vi.stubGlobal('__VUE_DEVTOOLS_GLOBAL_HOOK__', {})
+    await start('/', routes())
+    expect(plugins.length - before).toBe(1)
+    quiet.unmount()
   })
 
   it('stops following navigations when the app unmounts', async () => {
