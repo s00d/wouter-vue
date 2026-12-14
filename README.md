@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/wouter-vue)](https://www.npmjs.com/package/wouter-vue)
 [![CI](https://github.com/s00d/wouter-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/s00d/wouter-vue/actions/workflows/ci.yml)
 [![License](https://img.shields.io/npm/l/wouter-vue)](https://github.com/s00d/wouter-vue/blob/main/LICENSE)
-[![Donate](https://img.shields.io/badge/Donate-Donationalerts-ff4081)](https://www.donationalerts.com/r/s00d88)
+[![Donate](https://img.shields.io/badge/Donate-DALink-ff4081)](https://dalink.to/s00d88)
 
 A tiny, fast router for Vue 3: route tables, nested layouts, lazy pages, file-based routes and SSR in **2.8 KB gzip**, with no dependencies besides Vue.
 
